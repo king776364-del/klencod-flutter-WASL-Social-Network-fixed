@@ -1,0 +1,27 @@
+name: ios-build
+on:
+  workflow_dispatch:
+  push: { tags: ["v*"] }
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter test
+      # Unsigned build only. IPA export is BLOCKED until Apple Developer
+      # certificates/profiles are provided via GitHub Secrets.
+      - run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-runner
+          path: build/ios/iphoneos/Runner.app

@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+analyzer:
+  exclude:
+    - "lib/core/localization/generated/**"
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    # The SDK is migrating Material/Cupertino out of the framework package;
+    # those notices are informational and must not fail CI or the build.
+    deprecated_member_use: ignore
+linter:
+  rules:
+    prefer_const_constructors: true
+    avoid_print: true
